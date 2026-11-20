@@ -1,0 +1,33 @@
+name: Trigger osv db image build
+
+# This workflow creates/reopens PR and closes it
+# in order to trigger PAC to build osv db DB image
+
+on:
+  schedule:
+    - cron: '30 * * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+env:
+  SOURCE_BRANCH: main
+
+jobs:
+  test:
+    name: Build the new image
+    runs-on: ubuntu-24.04
+
+    steps:
+    - name: Check out repository code
+      uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      with:
+        ref: 'main'
+    - name: create empty commit
+      run: |
+          git config --global user.email "<>"
+          git config --global user.name "build-trigger"
+          echo "Creating empty commit."
+            git commit --allow-empty -m "$(date)"
+            git push origin "${SOURCE_BRANCH}" -f
